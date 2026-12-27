@@ -346,7 +346,144 @@
     });
   }
 
+  /* ---------------- নাম ও স্বাগতম ----------------
+   * নাম আলাদা কী-তে জমা থাকে, তাই "শুরু থেকে" চাপলেও নাম আর স্বাগতম মুছে যায় না।
+   * নাম না থাকলে সাইটে ঢুকেই জিজ্ঞেস করে; নাম দিলে সব পেজে উপরে স্বাগতম দেখায়। */
+
+  const NAME_KEY = 'porar-plan-name-v1';
+  const NAME_MAX = 30;
+  let userName = '';
+
+  function cleanName(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/[\u0000-\u001f\u007f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, NAME_MAX);
+  }
+
+  function loadName() {
+    try { return cleanName(localStorage.getItem(NAME_KEY)); } catch (err) { return ''; }
+  }
+
+  function storeName(name) {
+    try { localStorage.setItem(NAME_KEY, name); } catch (err) { /* স্টোরেজ বন্ধ থাকলে চলবে */ }
+  }
+
+  const greetHost = document.getElementById('greet');
+
+  function renderGreet() {
+    if (!greetHost) return;
+    if (!userName) { greetHost.hidden = true; greetHost.innerHTML = ''; return; }
+    greetHost.hidden = false;
+    greetHost.innerHTML =
+      '<div class="greet-inner">' +
+        '<img src="assets/logo.svg" width="34" height="34" alt="">' +
+        '<p class="greet-text">হ্যালো <b>' + esc(userName) + '</b>, তোমাকে এখানে স্বাগতম। পড়ালেখা করো, আশা করি ভালো কিছু হবে।</p>' +
+        '<button class="greet-edit" type="button" data-greet-edit>নাম বদলাও</button>' +
+      '</div>';
+  }
+
+  let nameModal = null;
+  let nameInput = null;
+  let nameError = null;
+
+  function buildNameModal() {
+    nameModal = document.createElement('div');
+    nameModal.className = 'name-modal';
+    nameModal.hidden = true;
+    nameModal.innerHTML =
+      '<div class="name-card" role="dialog" aria-modal="true" aria-labelledby="nameTitle">' +
+        '<img src="assets/logo.svg" width="46" height="46" alt="">' +
+        '<h2 id="nameTitle">তোমার নাম কী?</h2>' +
+        '<p>নাম দিলে প্রতিবার সাইটে ঢুকলেই তোমাকে নাম ধরে স্বাগতম জানানো হবে।</p>' +
+        '<form class="name-form" novalidate>' +
+          '<div class="name-field">' +
+            '<label for="nameInput">তোমার নাম</label>' +
+            '<input id="nameInput" name="name" type="text" maxlength="' + NAME_MAX + '" autocomplete="name" placeholder="যেমন: রাফি" enterkeyhint="done">' +
+          '</div>' +
+          '<p class="name-error" role="alert"></p>' +
+          '<div class="name-actions">' +
+            '<button class="btn" type="button" data-name-cancel hidden>বাতিল</button>' +
+            '<button class="btn btn-primary" type="submit">শুরু করো</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>';
+    document.body.appendChild(nameModal);
+
+    nameInput = nameModal.querySelector('#nameInput');
+    nameError = nameModal.querySelector('.name-error');
+    const form = nameModal.querySelector('.name-form');
+    const cancelBtn = nameModal.querySelector('[data-name-cancel]');
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = cleanName(nameInput.value);
+      if (!name) {
+        nameError.textContent = 'আগে তোমার নাম লেখো।';
+        nameInput.focus();
+        return;
+      }
+      userName = name;
+      storeName(name);
+      closeNameModal();
+      renderGreet();
+    });
+
+    nameInput.addEventListener('input', function () { nameError.textContent = ''; });
+    cancelBtn.addEventListener('click', closeNameModal);
+
+    nameModal.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && userName) { e.preventDefault(); closeNameModal(); return; }
+      if (e.key === 'Tab') {
+        const items = Array.prototype.slice.call(nameModal.querySelectorAll('input, button'))
+          .filter(el => !el.hidden && !el.disabled);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    /* modal-এর বাইরে ক্লিক করলে নাম থাকলে বন্ধ হবে, নাম না থাকলে হবে না */
+    nameModal.addEventListener('click', function (e) {
+      if (e.target === nameModal && userName) closeNameModal();
+    });
+
+    nameModal._submitBtn = submitBtn;
+  }
+
+  function openNameModal() {
+    if (!nameModal) buildNameModal();
+    nameModal.hidden = false;
+    document.body.classList.add('modal-open');
+    nameError.textContent = '';
+    nameInput.value = userName;
+    nameModal.querySelector('[data-name-cancel]').hidden = !userName;
+    nameModal._submitBtn.textContent = userName ? 'সেভ করো' : 'শুরু করো';
+    nameInput.focus();
+    nameInput.select();
+  }
+
+  function closeNameModal() {
+    if (!nameModal) return;
+    nameModal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  if (greetHost) {
+    greetHost.addEventListener('click', function (e) {
+      if (e.target.closest('[data-greet-edit]')) openNameModal();
+    });
+  }
+
   /* ---------------- শুরু ---------------- */
 
   renderCommon();
+
+  userName = loadName();
+  renderGreet();
+  if (!userName) openNameModal();
 })();
