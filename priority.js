@@ -42,7 +42,7 @@
       '<span class="chip-text">' +
         '<span class="chip-name">' + esc(c.name) + '</span>' +
         '<span class="chip-meta">' + subjIcon(c.subject) + c.subjectName + ' ' + c.paperLabel + ' · অধ্যায় ' + bn(c.no) +
-          ' · ' + bn(c.q) + ' প্রশ্ন' + (c.days > 1 ? ' · ' + bn(c.days) + ' দিন' : '') + '</span>' +
+          (c.days > 1 ? ' · ' + bn(c.days) + ' দিন' : '') + '</span>' +
       '</span>' +
       '<span class="chip-tools">' +
         '<button class="chip-move" type="button" data-move="up" aria-label="' + esc(c.name) + ' — অগ্রাধিকার বাড়াও"' + (p >= 5 ? ' disabled' : '') + '>' + ICON.up + '</button>' +
