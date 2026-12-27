@@ -1,0 +1,125 @@
+/* রুটিন পেজ — ৩০ দিনের অধ্যায়ের তালিকা */
+(function () {
+  'use strict';
+
+  const P = window.Porar;
+  const els = {
+    plan: document.getElementById('plan'),
+    planNote: document.getElementById('planNote'),
+    filterBar: document.getElementById('filterBar')
+  };
+  if (!P || !els.plan) return;
+
+  const state = P.state;
+  const { bn, esc, cssEscape, subjIcon, ICON, BY_ID, SUBJECT_BY_ID } = P;
+
+  function renderFilter() {
+    if (!els.filterBar) return;
+    Array.from(els.filterBar.querySelectorAll('.filter-chip')).forEach(btn => {
+      const on = btn.dataset.filter === state.filter;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  function makeTask(entry) {
+    const c = BY_ID.get(entry.id);
+    const done = !!state.done[entry.id];
+    const li = document.createElement('li');
+    li.className = 'task sub-' + c.subject + (done ? ' is-done' : '');
+    li.dataset.id = entry.id;
+    li.innerHTML =
+      '<button class="task-check" type="button" data-id="' + entry.id + '" aria-pressed="' + done + '" aria-label="' +
+        esc(c.name) + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো') + '">' + ICON.check + '</button>' +
+      '<span class="task-text">' +
+        '<span class="task-name">' + esc(c.name) + '</span>' +
+        '<span class="task-meta">' + subjIcon(c.subject) + c.subjectName + ' ' + c.paperLabel + ' · অধ্যায় ' + bn(c.no) +
+          (c.days > 1 ? ' · ' + bn(c.days) + ' দিন' : '') +
+          (entry.part ? ' <em class="part">দিন ' + bn(entry.part.i) + '/' + bn(entry.part.n) + '</em>' : '') +
+        '</span>' +
+      '</span>';
+    return li;
+  }
+
+  function renderPlan() {
+    const frag = document.createDocumentFragment();
+    let shownDays = 0;
+
+    P.plan.days.forEach((entries, index) => {
+      const list = entries.filter(e => P.matchesFilter(e.id));
+      if (state.filter !== 'all' && list.length === 0) return;
+      shownDays++;
+
+      const doneCount = list.filter(e => !!state.done[e.id]).length;
+      const allDone = list.length > 0 && doneCount === list.length;
+
+      const card = document.createElement('article');
+      card.className = 'day-card' + (allDone ? ' is-done' : '');
+      card.innerHTML =
+        '<header class="day-head">' +
+          '<span class="day-label"><span class="day-word">দিন</span> <b>' + bn(index + 1) + '</b></span>' +
+          '<span class="day-count">' + (list.length ? bn(doneCount) + '/' + bn(list.length) + ' সম্পন্ন' : 'বিশ্রাম') + '</span>' +
+        '</header>';
+
+      const ul = document.createElement('ul');
+      ul.className = 'tasks';
+      list.forEach(e => ul.appendChild(makeTask(e)));
+      if (!list.length) {
+        const empty = document.createElement('li');
+        empty.className = 'task-empty';
+        empty.textContent = 'এই দিনে কোনো অধ্যায় নেই।';
+        ul.appendChild(empty);
+      }
+      card.appendChild(ul);
+      frag.appendChild(card);
+    });
+
+    if (!shownDays) {
+      const empty = document.createElement('p');
+      empty.className = 'plan-empty';
+      empty.textContent = 'এই বিষয়ের কোনো অধ্যায় পাওয়া যায়নি।';
+      frag.appendChild(empty);
+    }
+    els.plan.replaceChildren(frag);
+
+    if (els.planNote) {
+      if (state.filter === 'all') {
+        els.planNote.hidden = true;
+      } else {
+        els.planNote.hidden = false;
+        els.planNote.textContent = 'শুধু ' + SUBJECT_BY_ID[state.filter].name +
+          '-এর অধ্যায় আছে এমন ' + bn(shownDays) + 'টি দিন দেখানো হচ্ছে।';
+      }
+    }
+  }
+
+  els.plan.addEventListener('click', function (e) {
+    const btn = e.target.closest('.task-check');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    P.toggleDone(id);
+    const next = els.plan.querySelector('.task-check[data-id="' + cssEscape(id) + '"]');
+    if (next) next.focus({ preventScroll: true });
+  });
+
+  if (els.filterBar) {
+    els.filterBar.addEventListener('click', function (e) {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      if (state.filter === btn.dataset.filter) return;
+      state.filter = btn.dataset.filter;
+      P.save();
+      renderFilter();
+      renderPlan();
+    });
+  }
+
+  P.onChange(function () {
+    renderFilter();
+    renderPlan();
+  });
+
+  renderFilter();
+  renderPlan();
+})();
