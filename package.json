@@ -1,0 +1,10 @@
+{
+  "name": "porar-plan",
+  "private": true,
+  "version": "1.0.0",
+  "description": "৩০ দিনের ইন্টার্যাক্টিভ স্টাডি প্ল্যানার — পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞান",
+  "scripts": {
+    "start": "bun scripts/serve.mjs",
+    "check": "bun scripts/verify-plan.mjs"
+  }
+}
