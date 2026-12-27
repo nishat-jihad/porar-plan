@@ -35,7 +35,7 @@
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label',
       c.name + ', ' + c.subjectName + ' ' + c.paperLabel + ', অধ্যায় ' + bn(c.no) +
-      ', অগ্রাধিকার ' + bn(p) + ' তারা, ' + (done ? 'সম্পন্ন' : 'বাকি'));
+      ', অগ্রাধিকার ' + bn(p) + ' آنهاরা, ' + (done ? 'সম্পন্ন' : 'বাকি'));
     el.innerHTML =
       '<button class="chip-check" type="button" aria-pressed="' + done + '" aria-label="' +
         esc(c.name) + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো') + '">' + ICON.check + '</button>' +
@@ -256,9 +256,13 @@
     if (!lane) return; // ঘরের বাইরে — প্লেসহোল্ডার যেখানে আছে সেখানেই থাকুক, লাফাবে না
 
     const body = lane.querySelector('.lane-body');
+    const placeholder = drag.placeholder;
+
+    /* প্লেসহোল্ডার সরিয়ে মাপা হয়, নইলে সেটি জায়গা নিয়ে কার্ডগুলোকে সরিয়ে দেয় আর
+       জায়গা বারবার লাফাতে থাকে। সরানো-বসানো একই ফ্রেমে হয়, তাই পর্দায় লাফ দেখা যায় না। */
+    if (placeholder.parentNode) placeholder.remove();
     const cards = Array.from(body.querySelectorAll('.chip')).filter(c => !c.classList.contains('is-origin'));
     const index = insertionIndex(cards, drag.lastX, drag.lastY);
-    const placeholder = drag.placeholder;
 
     if (index < cards.length) body.insertBefore(placeholder, cards[index]);
     else body.appendChild(placeholder);
