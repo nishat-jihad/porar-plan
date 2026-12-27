@@ -1,13 +1,13 @@
 /* ============ ফন্ট ============ */
-/* Kalpurush (OmicronLab / Avro, SIL OFL 1.0) — কম্পিউটারে ইনস্টল থাকলে সেটাই, নাহলে CDN থেকে */
+/* Kalpurush (OmicronLab / Avro, SIL OFL 1.0) — কম্পিউটারে ইনস্টল থাকলে সেটাই,
+   নাহলে CDN থেকে। পেজের <head>-এ preconnect দেওয়া আছে, তাই ফন্ট দ্রুত আসে। */
 @font-face {
   font-family: 'Kalpurush';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: local('Kalpurush'),
-       url('https://cdn.msar.me/fonts/kalpurush/Kalpurush.woff2') format('woff2'),
-       url('https://cdn.jsdelivr.net/gh/hmoazzem/bangla-fonts@master/kalpurush.ttf') format('truetype');
+       url('https://cdn.msar.me/fonts/kalpurush/Kalpurush.woff2') format('woff2');
 }
 
 /* ============ রঙ ও বেস ============ */
@@ -48,6 +48,8 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 18px);
+  background-color: var(--bg);
+  overflow-x: hidden;
 }
 
 body {
@@ -57,14 +59,21 @@ body {
   font-size: 17px;
   line-height: 1.75;
   color: var(--ink);
-  background-color: var(--bg);
+  background-color: transparent;
+  overflow-x: hidden;
+}
+
+/* নরম রঙের আভা — আলাদা স্থির স্তরে, তাই স্ক্রল করার সময় আবার আঁকতে হয় না */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     radial-gradient(900px 520px at 90% -6%, #F5E7D3 0%, rgba(245, 231, 211, 0) 62%),
     radial-gradient(820px 540px at -8% 2%, #E3EFE7 0%, rgba(227, 239, 231, 0) 58%),
     radial-gradient(700px 460px at 50% 100%, #F3EDE0 0%, rgba(243, 237, 224, 0) 60%);
-  background-attachment: fixed;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, p, ul { margin: 0; }
@@ -151,10 +160,8 @@ a { color: inherit; }
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(248, 244, 236, .88);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(232, 225, 210, .85);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .nav-inner {
@@ -512,9 +519,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.45; }
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: rgba(250, 247, 240, .92);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: #FAF7F0;
   box-shadow: 0 10px 26px -24px rgba(38, 53, 47, .55);
 }
 
@@ -773,6 +778,9 @@ body.is-dragging * {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(38, 53, 47, .03);
+  /* পর্দার বাইরে থাকা দিনের কার্ড আঁকা হয় না — লম্বা রুটিন দ্রুত স্ক্রল হয় */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px;
   transition: background .25s ease, border-color .25s ease;
 }
 .day-card.is-done {

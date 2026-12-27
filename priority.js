@@ -24,6 +24,30 @@
     });
   }
 
+  function chipLabel(c, p, done) {
+    return c.name + ', ' + c.subjectName + ' ' + c.paperLabel + ', অধ্যায় ' + bn(c.no) +
+      ', অগ্রাধিকার ' + bn(p) + ' তারা, ' + (done ? 'সম্পন্ন' : 'বাকি');
+  }
+
+  function checkLabel(c, done) {
+    return c.name + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো');
+  }
+
+  /* টিক বদলালে পুরো বোর্ড আবার না বানিয়ে শুধু কার্ডটি হালনাগাদ */
+  function updateDone(id) {
+    const c = BY_ID.get(id);
+    const done = !!state.done[id];
+    const chip = els.board.querySelector('.chip[data-id="' + cssEscape(id) + '"]');
+    if (!c || !chip) return;
+    chip.classList.toggle('is-done', done);
+    chip.setAttribute('aria-label', chipLabel(c, state.priority[id], done));
+    const btn = chip.querySelector('.chip-check');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(done));
+      btn.setAttribute('aria-label', checkLabel(c, done));
+    }
+  }
+
   function makeChip(id) {
     const c = BY_ID.get(id);
     const done = !!state.done[id];
@@ -33,9 +57,7 @@
     el.dataset.id = id;
     el.tabIndex = 0;
     el.setAttribute('role', 'group');
-    el.setAttribute('aria-label',
-      c.name + ', ' + c.subjectName + ' ' + c.paperLabel + ', অধ্যায় ' + bn(c.no) +
-      ', অগ্রাধিকার ' + bn(p) + ' তারা, ' + (done ? 'সম্পন্ন' : 'বাকি'));
+    el.setAttribute('aria-label', chipLabel(c, p, done));
     el.innerHTML =
       '<button class="chip-check" type="button" aria-pressed="' + done + '" aria-label="' +
         esc(c.name) + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো') + '">' + ICON.check + '</button>' +
@@ -379,7 +401,8 @@
 
   /* ---------------- শুরু ---------------- */
 
-  P.onChange(function () {
+  P.onChange(function (reason, id) {
+    if (reason === 'done' && id) { updateDone(id); return; }
     renderFilter();
     renderBoard();
   });

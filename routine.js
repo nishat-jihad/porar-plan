@@ -23,6 +23,10 @@
     });
   }
 
+  function checkLabel(c, done) {
+    return c.name + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো');
+  }
+
   function makeTask(entry) {
     const c = BY_ID.get(entry.id);
     const done = !!state.done[entry.id];
@@ -31,7 +35,7 @@
     li.dataset.id = entry.id;
     li.innerHTML =
       '<button class="task-check" type="button" data-id="' + entry.id + '" aria-pressed="' + done + '" aria-label="' +
-        esc(c.name) + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো') + '">' + ICON.check + '</button>' +
+        esc(checkLabel(c, done)) + '">' + ICON.check + '</button>' +
       '<span class="task-text">' +
         '<span class="task-name">' + esc(c.name) + '</span>' +
         '<span class="task-meta">' + subjIcon(c.subject) + c.subjectName + ' ' + c.paperLabel + ' · অধ্যায় ' + bn(c.no) +
@@ -94,6 +98,34 @@
     }
   }
 
+  /* একটি দিনের কার্ডের গণনা ও রঙ হালনাগাদ */
+  function updateDayCard(card) {
+    const tasks = card.querySelectorAll('.task');
+    if (!tasks.length) return;
+    let done = 0;
+    tasks.forEach(t => { if (t.classList.contains('is-done')) done++; });
+    card.classList.toggle('is-done', done === tasks.length);
+    const count = card.querySelector('.day-count');
+    if (count) count.textContent = bn(done) + '/' + bn(tasks.length) + ' সম্পন্ন';
+  }
+
+  /* টিক বদলালে ৩০ দিনের পুরো রুটিন আবার না বানিয়ে শুধু ওই অধ্যায়ের সারি হালনাগাদ */
+  function updateDone(id) {
+    const c = BY_ID.get(id);
+    if (!c) return;
+    const done = !!state.done[id];
+    els.plan.querySelectorAll('.task[data-id="' + cssEscape(id) + '"]').forEach(task => {
+      task.classList.toggle('is-done', done);
+      const btn = task.querySelector('.task-check');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(done));
+        btn.setAttribute('aria-label', checkLabel(c, done));
+      }
+      const card = task.closest('.day-card');
+      if (card) updateDayCard(card);
+    });
+  }
+
   els.plan.addEventListener('click', function (e) {
     const btn = e.target.closest('.task-check');
     if (!btn) return;
@@ -115,7 +147,8 @@
     });
   }
 
-  P.onChange(function () {
+  P.onChange(function (reason, id) {
+    if (reason === 'done' && id) { updateDone(id); return; }
     renderFilter();
     renderPlan();
   });

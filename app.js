@@ -254,19 +254,21 @@
     });
   }
 
-  /* সেভ করো, রুটিন নতুন করে সাজাও, সব পেজের হিসাব ও পেজের নিজের অংশ হালনাগাদ করো */
-  function commit() {
+  /* সেভ করো, রুটিন নতুন করে সাজাও, সব পেজের হিসাব ও পেজের নিজের অংশ হালনাগাদ করো
+   * reason: 'done' = শুধু একটি অধ্যায়ের টিক বদলেছে, 'plan' = অগ্রাধিকার/ক্রম বদলেছে,
+   * 'reset' = সব নতুন করে শুরু। পেজগুলো reason দেখে কম কাজ করতে পারে। */
+  function commit(reason, id) {
     saveState();
-    plan = buildPlan();
+    if (reason !== 'done') plan = buildPlan();
     renderCommon();
-    listeners.forEach(fn => fn());
+    listeners.forEach(fn => fn(reason || 'plan', id || ''));
   }
 
   function toggleDone(id) {
     const next = !state.done[id];
     if (next) state.done[id] = true;
     else delete state.done[id];
-    commit();
+    commit('done', id);
     return next;
   }
 
@@ -278,7 +280,7 @@
     state.order = base.order;
     state.done = base.done;
     state.filter = base.filter;
-    commit();
+    commit('reset');
   }
 
   /* ---------------- বাইরের পেজের জন্য ---------------- */
