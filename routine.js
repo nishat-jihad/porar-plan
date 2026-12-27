@@ -42,6 +42,9 @@
           (c.days > 1 ? ' · ' + bn(c.days) + ' দিন' : '') +
           (entry.part ? ' <em class="part">দিন ' + bn(entry.part.i) + '/' + bn(entry.part.n) + '</em>' : '') +
         '</span>' +
+        (entry.part && entry.part.topics && entry.part.topics.length
+          ? '<ul class="task-topics">' + entry.part.topics.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+          : '') +
       '</span>';
     return li;
   }

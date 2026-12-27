@@ -13,14 +13,14 @@
   const CHAPTERS = DATA.chapters.map(c => Object.assign({}, c, {
     subjectName: SUBJECT_BY_ID[c.subject].name,
     paperLabel: PAPER_LABEL[c.paper],
-    /* রসায়নের প্রতিটি অধ্যায় ৩ দিন ধরে, বাকিরা ১ দিন */
-    days: c.subject === 'chem' ? 3 : 1
+    /* data.js-এ days দেওয়া না থাকলে অধ্যায়টি ১ দিনের */
+    days: Math.max(1, Number(c.days) || 1),
+    topics: Array.isArray(c.topics) ? c.topics : null
   }));
   const BY_ID = new Map(CHAPTERS.map(c => [c.id, c]));
   const ALL_IDS = CHAPTERS.map(c => c.id);
 
   const TOTAL_DAYS = 30;     // মোট কত দিনের রুটিন
-  const CHEM_DAYS = 3;       // রসায়নের একটি অধ্যায় কত দিন ধরে
   const STORAGE_KEY = 'porar-plan-v1';
   const FILTERS = ['all', 'phy', 'chem', 'bio'];
 
@@ -126,12 +126,13 @@
 
   /* ---------------- রুটিন তৈরির হিসাব ----------------
    * নিয়ম:
-   *  ১. রসায়নের প্রতিটি অধ্যায় ৩ দিন ধরে (১০টি × ৩ = ৩০ দিন) — প্রতিদিনই
-   *     ঠিক একটি রসায়নের অধ্যায় থাকে।
-   *  ২. পদার্থবিজ্ঞান ও জীববিজ্ঞানের অধ্যায়গুলো এমনভাবে দিনে ভাগ হয় যাতে
-   *     প্রতিদিনই অন্তত একটি থাকে, একই দিনে একই বিষয়ের দুটি অধ্যায় না পড়ে
-   *     আর পরপর দিনে একই বিষয় একা না আসে। জায়গা থাকলে একদিনে তিন বিষয়ই পড়ে।
-   *  ৩. যে বিষয়ের অধ্যায়ের অগ্রাধিকার বেশি, সেটি ওই বিষয়ের আগের দিনে বসে।
+   *  ১. রসায়নের অধ্যায়গুলো অগ্রাধিকারের ক্রমে একটির পর একটি বসে, প্রতিটি
+   *     data.js-এ দেওয়া days সংখ্যক টানা দিন ধরে (মোট ২৩ দিন)।
+   *  ২. পদার্থবিজ্ঞান ও জীববিজ্ঞানের অধ্যায়গুলোও অগ্রাধিকারের ক্রমেই বসে;
+   *     একটি অধ্যায়ের কয়েকটি দিন পরপর দিনে পড়ে।
+   *  ৩. প্রতিদিনই অন্তত দুটি বিষয় থাকে (রসায়ন না থাকলে পদার্থবিজ্ঞান ও
+   *     জীববিজ্ঞান দুটোই), একই দিনে একই বিষয়ের দুটি অধ্যায় বসে না আর
+   *     পরপর দিনে একই দুটি বিষয়ের সেট আসে না।
    */
   function buildPlan() {
     const days = Array.from({ length: TOTAL_DAYS }, () => []);
@@ -143,49 +144,112 @@
       const c = BY_ID.get(id);
       if (c && lists[c.subject]) lists[c.subject].push(c);
     });
-    const phy = lists.phy;
-    const bio = lists.bio;
 
-    /* ১. রসায়ন — একটির পর একটি, প্রতিটি CHEM_DAYS দিন ধরে */
-    lists.chem.forEach((c, i) => {
-      const start = i * CHEM_DAYS;
-      if (start + CHEM_DAYS > D) { overflow.push(c.id); return; }
-      for (let d = start; d < start + CHEM_DAYS; d++) {
-        days[d].push({ id: c.id, part: { i: d - start + 1, n: CHEM_DAYS } });
+    /* ১. রসায়ন — একটির পর একটি, প্রতিটি নিজের days সংখ্যক দিন ধরে */
+    let cursor = 0;
+    const chemDay = new Set();
+    lists.chem.forEach(c => {
+      const n = c.days;
+      if (cursor + n > D) { overflow.push(c.id); return; }
+      for (let k = 0; k < n; k++) {
+        const part = n > 1
+          ? { i: k + 1, n: n, topics: c.topics && c.topics[k] ? c.topics[k] : null }
+          : null;
+        days[cursor + k].push({ id: c.id, part: part });
+        chemDay.add(cursor + k);
       }
+      cursor += n;
     });
 
-    /* ২. পদার্থবিজ্ঞান ও জীববিজ্ঞান — কোন দিনে কোন বিষয় থাকবে */
-    const bothCount = Math.min(D, Math.max(0, phy.length + bio.length - D));
-    const bothDays = new Set();
-    for (let k = 0; k < bothCount; k++) {
-      bothDays.add(Math.min(D - 1, Math.floor(((k + 0.5) * D) / bothCount)));
-    }
-    for (let d = 0; bothDays.size < bothCount && d < D; d++) bothDays.add(d);
+    /* ২. পদার্থবিজ্ঞান ও জীববিজ্ঞান — অধ্যায়ের প্রতিটি দিন আলাদা একটি কলামে */
+    const streams = { phy: [], bio: [] };
+    ['phy', 'bio'].forEach(sub => {
+      lists[sub].forEach(c => {
+        for (let k = 0; k < c.days; k++) streams[sub].push({ c: c, k: k });
+      });
+    });
+    const ip = { phy: 0, bio: 0 };
+    const partner = [];
+    const chemTotal = chemDay.size;
+    const freeTotal = D - chemTotal;
+    /* রসায়নের দিনে কয়টি দিনে দুটি বিষয়ই (পদার্থবিজ্ঞান + জীববিজ্ঞান) থাকবে */
+    let bothLeft = streams.phy.length + streams.bio.length - 2 * freeTotal - chemTotal;
+    let chemLeft = chemTotal;
 
-    /* বাকি দিনে একটি করে বিষয়, পালা করে — পরপর একই বিষয় আসে না */
-    let phyOnly = Math.max(0, phy.length - bothCount);
-    let bioOnly = Math.max(0, bio.length - bothCount);
-    const phyDays = [];
-    const bioDays = [];
-    let turn = bioOnly >= phyOnly ? 'bio' : 'phy';
     for (let d = 0; d < D; d++) {
-      if (bothDays.has(d)) { phyDays.push(d); bioDays.push(d); continue; }
-      if (bioOnly > 0 && (turn === 'bio' || phyOnly === 0)) { bioDays.push(d); bioOnly--; turn = 'phy'; }
-      else if (phyOnly > 0) { phyDays.push(d); phyOnly--; turn = 'bio'; }
-      else if (bioOnly > 0) { bioDays.push(d); bioOnly--; }
+      const daysLeft = D - d;
+      const free = !chemDay.has(d);
+      const rem = sub => streams[sub].length - ip[sub];
+      let futureFree = 0;
+      for (let x = d + 1; x < D; x++) if (!chemDay.has(x)) futureFree++;
+
+      let takePhy = false;
+      let takeBio = false;
+
+      if (free) {
+        /* রসায়ন নেই — দুটি বিষয়ই থাকতে হবে */
+        takePhy = takeBio = true;
+      } else {
+        const remP = rem('phy');
+        const remB = rem('bio');
+        /* আগের দিনের অধ্যায়ের পরের অংশ হলে আজই নিতে হবে */
+        const contP = ip.phy > 0 && ip.phy < streams.phy.length &&
+          streams.phy[ip.phy - 1].c === streams.phy[ip.phy].c;
+        const contB = ip.bio > 0 && ip.bio < streams.bio.length &&
+          streams.bio[ip.bio - 1].c === streams.bio[ip.bio].c;
+        const mustP = contP || remP >= daysLeft;
+        const mustB = contB || remB >= daysLeft;
+        /* দুটি বিষয়ের দিনগুলো রসায়নের দিনে ছড়িয়ে দাও, যাতে একই বিষয়ের জোড়া বারবার না আসে */
+        const canBoth = remP - 1 >= futureFree && remB - 1 >= futureFree &&
+          ip.phy < streams.phy.length && ip.bio < streams.bio.length;
+        const wantBoth = bothLeft > 0 && bothLeft * 2 >= chemLeft && canBoth;
+
+        if (mustP && mustB) {
+          takePhy = takeBio = true;
+        } else if (mustP) {
+          takePhy = true;
+          takeBio = wantBoth;
+        } else if (mustB) {
+          takeBio = true;
+          takePhy = wantBoth;
+        } else if (wantBoth) {
+          takePhy = takeBio = true;
+        } else {
+          /* দুটোর যেকোনো একটি; কাল যদি একটি বিষয়ই ছিল, আজ অন্য বিষয়টিকে আগে নাও */
+          const y = partner[d - 1] || '';
+          let pick = '';
+          const canP = ip.phy < streams.phy.length && remP - 1 >= futureFree;
+          const canB = ip.bio < streams.bio.length && remB - 1 >= futureFree;
+          if (canP && canB) {
+            if (y === 'phy') pick = 'bio';
+            else if (y === 'bio') pick = 'phy';
+            else pick = remP >= remB ? 'phy' : 'bio';
+          } else if (canP) pick = 'phy';
+          else if (canB) pick = 'bio';
+          if (pick === 'phy') takePhy = true;
+          else if (pick === 'bio') takeBio = true;
+        }
+        if (takePhy && takeBio) bothLeft--;
+        chemLeft--;
+      }
+
+      if (takePhy && ip.phy < streams.phy.length) {
+        const u = streams.phy[ip.phy++];
+        days[d].push({ id: u.c.id, part: u.c.days > 1 ? { i: u.k + 1, n: u.c.days, topics: null } : null });
+      } else {
+        takePhy = false;
+      }
+      if (takeBio && ip.bio < streams.bio.length) {
+        const u = streams.bio[ip.bio++];
+        days[d].push({ id: u.c.id, part: u.c.days > 1 ? { i: u.k + 1, n: u.c.days, topics: null } : null });
+      } else {
+        takeBio = false;
+      }
+      partner[d] = takePhy && takeBio ? 'both' : takePhy ? 'phy' : takeBio ? 'bio' : '';
     }
 
-    /* ৩. অগ্রাধিকার ক্রমে অধ্যায়গুলো ওই দিনগুলোতে বসানো */
-    phy.forEach((c, i) => {
-      const d = phyDays[i];
-      if (d === undefined) { overflow.push(c.id); return; }
-      days[d].push({ id: c.id, part: null });
-    });
-    bio.forEach((c, i) => {
-      const d = bioDays[i];
-      if (d === undefined) { overflow.push(c.id); return; }
-      days[d].push({ id: c.id, part: null });
+    ['phy', 'bio'].forEach(sub => {
+      for (let k = ip[sub]; k < streams[sub].length; k++) overflow.push(streams[sub][k].c.id);
     });
 
     return { days: days, overflow: overflow };
@@ -291,7 +355,6 @@
     CHAPTERS: CHAPTERS,
     BY_ID: BY_ID,
     TOTAL_DAYS: TOTAL_DAYS,
-    CHEM_DAYS: CHEM_DAYS,
     bn: bn,
     esc: esc,
     cssEscape: cssEscape,
