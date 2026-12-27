@@ -35,7 +35,7 @@
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label',
       c.name + ', ' + c.subjectName + ' ' + c.paperLabel + ', অধ্যায় ' + bn(c.no) +
-      ', অগ্রাধিকার ' + bn(p) + ' آنهاরা, ' + (done ? 'সম্পন্ন' : 'বাকি'));
+      ', অগ্রাধিকার ' + bn(p) + ' তারা, ' + (done ? 'সম্পন্ন' : 'বাকি'));
     el.innerHTML =
       '<button class="chip-check" type="button" aria-pressed="' + done + '" aria-label="' +
         esc(c.name) + (done ? ' — বাকি হিসেবে করো' : ' — সম্পন্ন হিসেবে চিহ্নিত করো') + '">' + ICON.check + '</button>' +
