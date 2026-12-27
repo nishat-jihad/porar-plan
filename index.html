@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>পড়ার প্ল্যান — ৩০ দিনের স্টাডি প্ল্যানার</title>
-  <meta name="description" content="রাবি ভর্তি প্রস্তুতির জন্য ৩০ দিনের ইন্টার্যাক্টিভ স্টাডি প্ল্যানার। পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞানের সব অধ্যায় — অগ্রাধিকার ঠিক করো, সম্পন্ন চিহ্নিত করো, রুটিন তৈরি করো।">
+  <meta name="description" content="রাবি ভর্তি প্রস্তুতির জন্য ৩০ দিনের ইন্টার্যাক্টিভ স্টাডি প্ল্যানার। পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞানের সব অধ্যায় — অগ্রাধিকার ঠিক করো, রুটিন অনুসরণ করো, অগ্রগতি দেখো।">
   <meta name="theme-color" content="#F8F4EC">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body id="top">
+<body>
 
   <!-- বিষয়ের অলংকরণ আইকন (একবার এখানে, সব জায়গায় use দিয়ে বসে) -->
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -44,7 +44,7 @@
 
   <header class="navbar">
     <div class="nav-inner">
-      <a class="brand" href="#top" aria-label="পড়ার প্ল্যান — উপরে যাও">
+      <a class="brand" href="index.html" aria-label="পড়ার প্ল্যান — হোম">
         <img src="assets/logo.svg" width="46" height="46" alt="">
         <span class="brand-text">
           <strong>পড়ার প্ল্যান</strong>
@@ -53,9 +53,10 @@
       </a>
 
       <nav class="nav-links" id="navMenu" aria-label="মূল মেনু">
-        <a class="nav-link" href="#progress">অগ্রগতি</a>
-        <a class="nav-link" href="#prioritySection">অগ্রাধিকার</a>
-        <a class="nav-link" href="#planSection">রুটিন</a>
+        <a class="nav-link is-active" href="index.html" aria-current="page">হোম</a>
+        <a class="nav-link" href="priority.html">অগ্রাধিকার</a>
+        <a class="nav-link" href="routine.html">রুটিন</a>
+        <a class="nav-link" href="progress.html">অগ্রগতি</a>
         <button class="nav-link nav-reset" id="resetBtn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.4 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           শুরু থেকে
@@ -75,7 +76,14 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-logo"><img src="assets/logo.svg" width="20" height="20" alt=""></span>রাবি ভর্তি প্রস্তুতি · ২০২৬–২৭</p>
           <h1>৩০ দিনে সব অধ্যায় শেষ করার <span class="hl">সহজ রুটিন</span></h1>
-          <p class="lead">অধ্যায় টেনে তারা বদলে অগ্রাধিকার ঠিক করো। রসায়নের প্রতিটি অধ্যায় ৩ দিন ধরে আর বাকিগুলো ১ দিন ধরে পড়ার রুটিন নিজে থেকেই সাজিয়ে দেবে — প্রতিদিনই থাকবে ভিন্ন বিষয়ের অধ্যায়।</p>
+          <p class="lead">পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞানের ৫৪টি অধ্যায়। অগ্রাধিকার ঠিক করো, তৈরি রুটিন অনুসরণ করো, শেষ হওয়া অধ্যায়ে টিক দাও — বাকি হিসাব নিজে থেকেই হয়ে যাবে।</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="routine.html">
+              রুটিন দেখো
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn" href="priority.html">অগ্রাধিকার ঠিক করো</a>
+          </div>
           <ul class="hero-facts">
             <li><b>৫৪</b>টি অধ্যায়</li>
             <li><b>৩</b>টি বিষয়</li>
@@ -83,55 +91,58 @@
           </ul>
         </div>
 
-        <aside class="progress-card" id="progress" aria-label="তোমার অগ্রগতি">
-          <div class="ring-wrap">
+        <aside class="progress-card" aria-label="তোমার অগ্রগতি">
+          <div class="ring-wrap js-ring">
             <svg class="ring" viewBox="0 0 148 148" aria-hidden="true">
               <circle class="ring-track" cx="74" cy="74" r="62"></circle>
-              <circle class="ring-progress" id="ringProgress" cx="74" cy="74" r="62"></circle>
+              <circle class="ring-progress js-ring-arc" cx="74" cy="74" r="62"></circle>
             </svg>
             <div class="ring-center">
-              <span class="ring-big"><span id="ringDone">০</span><small id="ringTotal">/ ৫৪</small></span>
+              <span class="ring-big"><span class="js-ring-done">০</span><small class="js-ring-total">/ ৫৪</small></span>
               <span class="ring-label">অধ্যায় সম্পন্ন</span>
             </div>
           </div>
           <div class="progress-info">
-            <p class="progress-note" id="statNote">শুরু করতে যেকোনো অধ্যায়ে টিক দাও।</p>
-            <div class="subject-bars" id="subjectBars"></div>
+            <p class="progress-note js-stat-note">শুরু করতে যেকোনো অধ্যায়ে টিক দাও।</p>
+            <div class="subject-bars js-subject-bars"></div>
+            <a class="text-link" href="progress.html">বিস্তারিত অগ্রগতি দেখো →</a>
           </div>
         </aside>
       </section>
 
-      <div class="filter-bar" id="filterBar" role="tablist" aria-label="বিষয় বেছে নাও">
-        <button class="filter-chip is-active" type="button" role="tab" aria-selected="true" data-filter="all">
-          <svg class="sicon" aria-hidden="true"><use href="#ic-all"></use></svg>সব বিষয় <span class="fcount">(৫৪)</span>
-        </button>
-        <button class="filter-chip" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="phy">
-          <svg class="sicon" aria-hidden="true"><use href="#ic-phy"></use></svg>পদার্থবিজ্ঞান <span class="fcount">(২১)</span>
-        </button>
-        <button class="filter-chip" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="chem">
-          <svg class="sicon" aria-hidden="true"><use href="#ic-chem"></use></svg>রসায়ন <span class="fcount">(১০)</span>
-        </button>
-        <button class="filter-chip" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="bio">
-          <svg class="sicon" aria-hidden="true"><use href="#ic-bio"></use></svg>জীববিজ্ঞান <span class="fcount">(২৩)</span>
-        </button>
-      </div>
-
-      <section class="section" id="prioritySection" aria-labelledby="priorityTitle">
+      <section class="section" aria-labelledby="stepsTitle">
         <div class="section-head">
-          <div><span class="step">০১</span><h2 id="priorityTitle">অগ্রাধিকার ঠিক করো</h2></div>
-          <p>যে অধ্যায় আগে শেষ করতে চাও, সেটি টেনে উপরের তারা-ঘরে রাখো। ঘরের ভেতরে সরালে আগে-পরের ক্রমও বদলাবে।</p>
+          <div><span class="step">পদ্ধতি</span><h2 id="stepsTitle">তিন ধাপে ৩০ দিনের প্রস্তুতি</h2></div>
+          <p>প্রতিটি ধাপ আলাদা পেজে। নেভবার থেকে যেকোনো সময় যাও — তোমার তথ্য একই ব্রাউজারে জমা থাকে।</p>
         </div>
-        <div class="board" id="board"></div>
-        <p class="board-legend"><span class="legend-star">★</span> বেশি তারা মানে বেশি অগ্রাধিকার, রুটিনে আগের দিন। শুরুর তারা ঠিক করা হয়েছে রাবি প্রশ্নব্যাংকে প্রতিটি অধ্যায় থেকে আসা প্রশ্নের সংখ্যা দেখে।</p>
+        <div class="steps">
+          <article class="step-card">
+            <span class="step-num">০১</span>
+            <h3>অগ্রাধিকার ঠিক করো</h3>
+            <p>যে অধ্যায় আগে শেষ করতে চাও, সেটি ৫ তারা থেকে ১ তারার ঘরে সরাও। বেশি তারা মানে রুটিনে আগের দিন।</p>
+            <a class="text-link" href="priority.html">অগ্রাধিকারে যাও →</a>
+          </article>
+          <article class="step-card">
+            <span class="step-num">০২</span>
+            <h3>৩০ দিনের রুটিন দেখো</h3>
+            <p>প্রতিদিন রসায়নের একটি অধ্যায় (৩ দিন ধরে) আর পদার্থবিজ্ঞান বা জীববিজ্ঞানের অন্তত একটি অধ্যায় — বিষয় মিশিয়েই সাজানো।</p>
+            <a class="text-link" href="routine.html">রুটিনে যাও →</a>
+          </article>
+          <article class="step-card">
+            <span class="step-num">০৩</span>
+            <h3>সম্পন্ন চিহ্নিত করো</h3>
+            <p>অধ্যায় শেষ হলে টিক দাও। অগ্রগতি, বাকি অধ্যায় আর বিষয়ভিত্তিক হিসাব নিজে থেকেই আপডেট হবে।</p>
+            <a class="text-link" href="progress.html">অগ্রগতিতে যাও →</a>
+          </article>
+        </div>
       </section>
 
-      <section class="section" id="planSection" aria-labelledby="planTitle">
+      <section class="section" aria-labelledby="subjectsTitle">
         <div class="section-head">
-          <div><span class="step">০২</span><h2 id="planTitle">৩০ দিনের রুটিন</h2></div>
-          <p>প্রতিদিন রসায়নের একটি অধ্যায় (প্রতিটি ৩ দিন ধরে) আর সঙ্গে পদার্থবিজ্ঞান বা জীববিজ্ঞানের অন্তত একটি অধ্যায় থাকে। কোনো দিনে এক বিষয়ের অধ্যায় পরপর বসে না — যেখানে সুযোগ, সেখানে তিন বিষয়ই একদিনে পড়া হয়।</p>
+          <div><span class="step">বিষয়</span><h2 id="subjectsTitle">বিষয় এক নজরে</h2></div>
+          <p>প্রতিটি বিষয়ের ১ম ও ২য় পত্রের সব অধ্যায়। পাশের বার তোমার সম্পন্ন করা অধ্যায় দেখায়।</p>
         </div>
-        <p class="plan-note" id="planNote" hidden></p>
-        <div class="plan" id="plan"></div>
+        <div class="subject-cards" id="subjectCards"></div>
       </section>
     </main>
 
@@ -143,6 +154,11 @@
           <p>অধ্যায়ের প্রশ্নসংখ্যা ও গুরুত্ব: Admission Info-এর রাবি প্রশ্নব্যাংক বিশ্লেষণ (২০১৩–১৪ থেকে ২০২৩–২৪ সেশন) অনুসারে সাজানো।</p>
         </div>
       </div>
+      <nav class="footer-links" aria-label="ফুটার মেনু">
+        <a href="priority.html">অগ্রাধিকার</a>
+        <a href="routine.html">রুটিন</a>
+        <a href="progress.html">অগ্রগতি</a>
+      </nav>
       <p class="footer-note">তোমার অগ্রাধিকার আর অগ্রগতি শুধু এই ব্রাউজারেই জমা থাকে।</p>
     </footer>
 
@@ -150,5 +166,6 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="index.js"></script>
 </body>
 </html>

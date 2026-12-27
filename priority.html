@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>অগ্রাধিকার — পড়ার প্ল্যান</title>
+  <meta name="description" content="রাবি ভর্তি প্রস্তুতির ৫৪টি অধ্যায়কে ৫★ থেকে ১★ অগ্রাধিকারের ঘরে সাজাও। টেনে সরাও, অথবা ▲▼ বাটনে চাপো।">
+  <meta name="theme-color" content="#F8F4EC">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="ic-phy" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#E6F1F4"/>
+      <ellipse cx="16" cy="16" rx="10.5" ry="4.4" fill="none" stroke="#4B8391" stroke-width="1.7" transform="rotate(32 16 16)"/>
+      <ellipse cx="16" cy="16" rx="10.5" ry="4.4" fill="none" stroke="#4B8391" stroke-width="1.7" transform="rotate(-32 16 16)"/>
+      <circle cx="16" cy="16" r="2.7" fill="#4B8391"/>
+      <circle cx="24.6" cy="9.4" r="1.7" fill="#7FA8B1"/>
+    </symbol>
+    <symbol id="ic-chem" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#FAEBE1"/>
+      <path d="M12.6 8.6h6.8" fill="none" stroke="#C0764A" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M13.6 8.8v5.1l-5.2 8.9c-.8 1.4.2 3 1.8 3h11.6c1.6 0 2.6-1.6 1.8-3l-5.2-8.9V8.8" fill="#FFFDF9" stroke="#C0764A" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M10.6 19.6c1.8-.9 3.4.6 5.4.6s3.6-1.5 5.4-.6l1.7 2.9c.7 1.3-.2 2.8-1.7 2.8H10.6c-1.5 0-2.4-1.5-1.7-2.8z" fill="#E9B48E"/>
+      <circle cx="14.2" cy="22.2" r="1.1" fill="#FFFDF9" opacity=".85"/>
+      <circle cx="18.4" cy="20.4" r=".8" fill="#FFFDF9" opacity=".75"/>
+    </symbol>
+    <symbol id="ic-bio" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#E7F1E8"/>
+      <path d="M9.2 23.2C8.8 15.4 13.6 8.8 23.2 8.4 23.6 18 18 23.5 9.8 23.5Z" fill="#5E9970"/>
+      <path d="M10.2 22.6C13.6 18.2 17 14.2 21.4 10.6" fill="none" stroke="#E7F1E8" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M13.4 19.2 12.2 15.4M16.6 16.2 15.6 12.6" fill="none" stroke="#E7F1E8" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+    </symbol>
+    <symbol id="ic-all" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#EFEADD"/>
+      <rect x="8" y="9" width="14" height="4.4" rx="2" fill="#4B8391"/>
+      <rect x="9.6" y="13.8" width="14" height="4.4" rx="2" fill="#C0764A"/>
+      <rect x="11.2" y="18.6" width="14" height="4.4" rx="2" fill="#5E9970"/>
+    </symbol>
+  </svg>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="পড়ার প্ল্যান — হোম">
+        <img src="assets/logo.svg" width="46" height="46" alt="">
+        <span class="brand-text">
+          <strong>পড়ার প্ল্যান</strong>
+          <small>৩০ দিনে সব অধ্যায়</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navMenu" aria-label="মূল মেনু">
+        <a class="nav-link" href="index.html">হোম</a>
+        <a class="nav-link is-active" href="priority.html" aria-current="page">অগ্রাধিকার</a>
+        <a class="nav-link" href="routine.html">রুটিন</a>
+        <a class="nav-link" href="progress.html">অগ্রগতি</a>
+        <button class="nav-link nav-reset" id="resetBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.4 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          শুরু থেকে
+        </button>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="মেনু খোলো">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <main>
+      <header class="page-head">
+        <p class="eyebrow">ধাপ ০১ · অগ্রাধিকার</p>
+        <h1>অগ্রাধিকার ঠিক করো</h1>
+        <p class="lead">যে অধ্যায় আগে শেষ করতে চাও, সেটি টেনে উপরের তারা-ঘরে রাখো। মোবাইলে কার্ডের ডান দিকের হাতল ধরে টানো, অথবা ▲▼ বাটনে চাপো। বদল সাথে সাথে রুটিনেও বসে যায়।</p>
+      </header>
+
+      <div class="filter-bar" id="filterBar" role="tablist" aria-label="বিষয় বেছে নাও">
+        <button class="filter-chip is-active" type="button" role="tab" aria-selected="true" data-filter="all">
+          <svg class="sicon" aria-hidden="true"><use href="#ic-all"></use></svg>সব বিষয় <span class="fcount">(৫৪)</span>
+        </button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="phy">
+          <svg class="sicon" aria-hidden="true"><use href="#ic-phy"></use></svg>পদার্থবিজ্ঞান <span class="fcount">(২১)</span>
+        </button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="chem">
+          <svg class="sicon" aria-hidden="true"><use href="#ic-chem"></use></svg>রসায়ন <span class="fcount">(১০)</span>
+        </button>
+        <button class="filter-chip" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="bio">
+          <svg class="sicon" aria-hidden="true"><use href="#ic-bio"></use></svg>জীববিজ্ঞান <span class="fcount">(২৩)</span>
+        </button>
+      </div>
+
+      <section class="section section-tight" aria-label="অগ্রাধিকার বোর্ড">
+        <div class="board" id="board"></div>
+        <div class="board-legend">
+          <p><span class="legend-star">★</span> বেশি তারা মানে বেশি অগ্রাধিকার, রুটিনে আগের দিন। শুরুর তারা ঠিক হয়েছে রাবি প্রশ্নব্যাংকে প্রতিটি অধ্যায় থেকে আসা প্রশ্নের সংখ্যা দেখে।</p>
+          <p class="legend-tip">টেনে সরাতে না পারলে তারার ঘরের ▲ ▼ বাটনে চাপো, অথবা কার্ডে ফোকাস করে তীর চিহ্ন চাপো। বাম দিকের গোল টিকে চাপলে অধ্যায় সম্পন্ন হিসেবে চিহ্নিত হয়।</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" width="40" height="40" alt="">
+        <div>
+          <strong>পড়ার প্ল্যান</strong>
+          <p>অধ্যায়ের প্রশ্নসংখ্যা ও গুরুত্ব: Admission Info-এর রাবি প্রশ্নব্যাংক বিশ্লেষণ (২০১৩–১৪ থেকে ২০২৩–২৪ সেশন) অনুসারে সাজানো।</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="ফুটার মেনু">
+        <a href="index.html">হোম</a>
+        <a href="routine.html">রুটিন</a>
+        <a href="progress.html">অগ্রগতি</a>
+      </nav>
+      <p class="footer-note">তোমার অগ্রাধিকার আর অগ্রগতি শুধু এই ব্রাউজারেই জমা থাকে।</p>
+    </footer>
+
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="priority.js"></script>
+</body>
+</html>
