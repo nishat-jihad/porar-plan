@@ -36,7 +36,7 @@
   /* টিক বদলালে পুরো বোর্ড আবার না বানিয়ে শুধু কার্ডটি হালনাগাদ */
   function updateDone(id) {
     const c = BY_ID.get(id);
-    const done = !!state.done[id];
+    const done = P.chapterDone(id);
     const chip = els.board.querySelector('.chip[data-id="' + cssEscape(id) + '"]');
     if (!c || !chip) return;
     chip.classList.toggle('is-done', done);
@@ -50,7 +50,7 @@
 
   function makeChip(id) {
     const c = BY_ID.get(id);
-    const done = !!state.done[id];
+    const done = P.chapterDone(id);
     const p = state.priority[id];
     const el = document.createElement('div');
     el.className = 'chip sub-' + c.subject + (done ? ' is-done' : '');
@@ -142,7 +142,7 @@
   }
 
   function toggleDoneWithFocus(id) {
-    P.toggleDone(id);
+    P.toggleChapter(id);
     const btn = els.board.querySelector('.chip[data-id="' + cssEscape(id) + '"] .chip-check');
     if (btn) btn.focus({ preventScroll: true });
   }

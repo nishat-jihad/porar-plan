@@ -20,7 +20,7 @@
   }
 
   function checkRow(c) {
-    const done = !!state.done[c.id];
+    const done = P.chapterDone(c.id);
     return '<li class="check-row' + (done ? ' is-done' : '') + '">' +
       '<button class="chip-check" type="button" data-id="' + c.id + '" aria-pressed="' + done + '" aria-label="' +
         esc(checkLabel(c, done)) + '">' + ICON.check + '</button>' +
@@ -33,7 +33,7 @@
   }
 
   function countsFor(list) {
-    const done = list.filter(c => !!state.done[c.id]).length;
+    const done = list.filter(c => P.chapterDone(c.id)).length;
     return { done: done, pct: Math.round((done / list.length) * 100) };
   }
 
@@ -43,7 +43,7 @@
 
     const groups = [1, 2].map(paper => {
       const pl = list.filter(c => c.paper === paper);
-      const pd = pl.filter(c => !!state.done[c.id]).length;
+      const pd = pl.filter(c => P.chapterDone(c.id)).length;
       return '<div class="paper-group">' +
         '<h4 class="paper-title">' + PAPER_LABEL[paper] + ' <span>' + bn(pd) + '/' + bn(pl.length) + ' সম্পন্ন</span></h4>' +
         '<ul class="check-list">' + pl.map(checkRow).join('') + '</ul>' +
@@ -83,7 +83,7 @@
 
     panel.querySelectorAll('.paper-group').forEach((group, i) => {
       const pl = list.filter(c => c.paper === i + 1);
-      const pd = pl.filter(c => !!state.done[c.id]).length;
+      const pd = pl.filter(c => P.chapterDone(c.id)).length;
       group.querySelector('.paper-title span').textContent = bn(pd) + '/' + bn(pl.length) + ' সম্পন্ন';
     });
   }
@@ -92,7 +92,7 @@
   function updateDone(id) {
     const c = BY_ID.get(id);
     if (!c) return;
-    const done = !!state.done[id];
+    const done = P.chapterDone(id);
     panels.querySelectorAll('.chip-check[data-id="' + cssEscape(id) + '"]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(done));
       btn.setAttribute('aria-label', checkLabel(c, done));
@@ -111,7 +111,7 @@
     if (!btn) return;
     const id = btn.dataset.id;
     if (!BY_ID.has(id)) return;
-    P.toggleDone(id);
+    P.toggleChapter(id);
     const next = panels.querySelector('.chip-check[data-id="' + cssEscape(id) + '"]');
     if (next) next.focus({ preventScroll: true });
   });

@@ -29,12 +29,15 @@
 
   function makeTask(entry) {
     const c = BY_ID.get(entry.id);
-    const done = !!state.done[entry.id];
+    const partIndex = entry.part ? entry.part.i : 0;
+    const key = P.taskKey(entry.id, partIndex);
+    const done = !!state.done[key];
     const li = document.createElement('li');
     li.className = 'task sub-' + c.subject + (done ? ' is-done' : '');
     li.dataset.id = entry.id;
+    li.dataset.key = key;
     li.innerHTML =
-      '<button class="task-check" type="button" data-id="' + entry.id + '" aria-pressed="' + done + '" aria-label="' +
+      '<button class="task-check" type="button" data-key="' + esc(key) + '" aria-pressed="' + done + '" aria-label="' +
         esc(checkLabel(c, done)) + '">' + ICON.check + '</button>' +
       '<span class="task-text">' +
         '<span class="task-name">' + esc(c.name) + '</span>' +
@@ -58,7 +61,7 @@
       if (state.filter !== 'all' && list.length === 0) return;
       shownDays++;
 
-      const doneCount = list.filter(e => !!state.done[e.id]).length;
+      const doneCount = list.filter(e => !!state.done[P.taskKey(e.id, e.part ? e.part.i : 0)]).length;
       const allDone = list.length > 0 && doneCount === list.length;
 
       const card = document.createElement('article');
@@ -112,29 +115,31 @@
     if (count) count.textContent = bn(done) + '/' + bn(tasks.length) + ' সম্পন্ন';
   }
 
-  /* টিক বদলালে ৩০ দিনের পুরো রুটিন আবার না বানিয়ে শুধু ওই অধ্যায়ের সারি হালনাগাদ */
-  function updateDone(id) {
-    const c = BY_ID.get(id);
-    if (!c) return;
-    const done = !!state.done[id];
-    els.plan.querySelectorAll('.task[data-id="' + cssEscape(id) + '"]').forEach(task => {
+  /* টিক বদলালে ৩০ দিনের পুরো রুটিন আবার না বানিয়ে শুধু বদলানো সারি ও তাদের দিনের কার্ড হালনাগাদ */
+  function updateDone() {
+    const cards = new Set();
+    els.plan.querySelectorAll('.task').forEach(task => {
+      const done = !!state.done[task.dataset.key];
+      if (task.classList.contains('is-done') === done) return;
       task.classList.toggle('is-done', done);
+      const c = BY_ID.get(task.dataset.id);
       const btn = task.querySelector('.task-check');
-      if (btn) {
+      if (btn && c) {
         btn.setAttribute('aria-pressed', String(done));
         btn.setAttribute('aria-label', checkLabel(c, done));
       }
       const card = task.closest('.day-card');
-      if (card) updateDayCard(card);
+      if (card) cards.add(card);
     });
+    cards.forEach(updateDayCard);
   }
 
   els.plan.addEventListener('click', function (e) {
     const btn = e.target.closest('.task-check');
     if (!btn) return;
-    const id = btn.dataset.id;
-    P.toggleDone(id);
-    const next = els.plan.querySelector('.task-check[data-id="' + cssEscape(id) + '"]');
+    const key = btn.dataset.key;
+    P.toggleDone(key);
+    const next = els.plan.querySelector('.task-check[data-key="' + cssEscape(key) + '"]');
     if (next) next.focus({ preventScroll: true });
   });
 
@@ -151,7 +156,7 @@
   }
 
   P.onChange(function (reason, id) {
-    if (reason === 'done' && id) { updateDone(id); return; }
+    if (reason === 'done') { updateDone(); return; }
     renderFilter();
     renderPlan();
   });

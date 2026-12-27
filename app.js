@@ -20,6 +20,22 @@
   const BY_ID = new Map(CHAPTERS.map(c => [c.id, c]));
   const ALL_IDS = CHAPTERS.map(c => c.id);
 
+  /* টিকের চাবি: ১ দিনের অধ্যায়ে অধ্যায়ের id, একাধিক দিনের অধ্যায়ে প্রতিটি দিনের অংশ আলাদা (id#১, id#২ ...) */
+  const taskKey = (id, partIndex) => (partIndex ? id + '#' + partIndex : id);
+  function chapterKeys(id) {
+    const c = BY_ID.get(id);
+    if (!c) return [];
+    if (c.days <= 1) return [id];
+    const keys = [];
+    for (let k = 1; k <= c.days; k++) keys.push(taskKey(id, k));
+    return keys;
+  }
+  const chapterDone = id => {
+    const keys = chapterKeys(id);
+    return keys.length > 0 && keys.every(k => !!state.done[k]);
+  };
+  const isTaskDone = (id, partIndex) => !!state.done[taskKey(id, partIndex)];
+
   const TOTAL_DAYS = 30;     // মোট কত দিনের রুটিন
   const STORAGE_KEY = 'porar-plan-v1';
   const FILTERS = ['all', 'phy', 'chem', 'bio'];
@@ -105,7 +121,15 @@
       order.sort((a, b) => priority[b] - priority[a]); // স্থির সাজানো: সমান তারায় আগের ক্রম থাকে
 
       const done = {};
-      if (saved && saved.done) ALL_IDS.forEach(id => { if (saved.done[id]) done[id] = true; });
+      if (saved && saved.done) CHAPTERS.forEach(c => {
+        const keys = chapterKeys(c.id);
+        if (saved.done[c.id]) {
+          /* আগের সংস্করণে অধ্যায়ের একটি id-তেই সব দিনের টিক ছিল — সেটি সব দিনে ছড়িয়ে দাও */
+          keys.forEach(k => { done[k] = true; });
+        } else {
+          keys.forEach(k => { if (saved.done[k]) done[k] = true; });
+        }
+      });
       const filter = saved && FILTERS.includes(saved.filter) ? saved.filter : 'all';
       return { priority: priority, order: order, done: done, filter: filter };
     } catch (err) {
@@ -265,7 +289,7 @@
 
   function summary() {
     const total = CHAPTERS.length;
-    const done = ALL_IDS.filter(id => !!state.done[id]).length;
+    const done = ALL_IDS.filter(chapterDone).length;
     return { total: total, done: done, remaining: total - done, percent: Math.round((done / total) * 100) };
   }
 
@@ -307,7 +331,7 @@
     document.querySelectorAll('.js-subject-bars').forEach(el => {
       el.innerHTML = SUBJECTS.map(sub => {
         const list = CHAPTERS.filter(c => c.subject === sub.id);
-        const d = list.filter(c => state.done[c.id]).length;
+        const d = list.filter(c => chapterDone(c.id)).length;
         const pct = Math.round((d / list.length) * 100);
         return '<div class="sbar sub-' + sub.id + '">' +
           '<span class="sname">' + subjIcon(sub.id) + sub.name + '</span>' +
@@ -328,10 +352,21 @@
     listeners.forEach(fn => fn(reason || 'plan', id || ''));
   }
 
-  function toggleDone(id) {
-    const next = !state.done[id];
-    if (next) state.done[id] = true;
-    else delete state.done[id];
+  /* রুটিনের একটি নির্দিষ্ট দিনের অংশের টিক (key = taskKey(id, partIndex)) */
+  function toggleDone(key) {
+    const next = !state.done[key];
+    if (next) state.done[key] = true;
+    else delete state.done[key];
+    commit('done', key);
+    return next;
+  }
+
+  /* পুরো অধ্যায় একসাথে সম্পন্ন/বাকি (অগ্রাধিকার ও অগ্রগতি পেজের অধ্যায়ভিত্তিক টিক) */
+  function toggleChapter(id) {
+    const keys = chapterKeys(id);
+    if (!keys.length) return false;
+    const next = !chapterDone(id);
+    keys.forEach(k => { if (next) state.done[k] = true; else delete state.done[k]; });
     commit('done', id);
     return next;
   }
@@ -367,7 +402,12 @@
     summary: summary,
     save: saveState,
     commit: commit,
+    taskKey: taskKey,
+    chapterKeys: chapterKeys,
+    chapterDone: chapterDone,
+    isTaskDone: isTaskDone,
     toggleDone: toggleDone,
+    toggleChapter: toggleChapter,
     reset: reset,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
   };

@@ -11,12 +11,12 @@
 
   function subjectCard(sub) {
     const list = P.CHAPTERS.filter(c => c.subject === sub.id);
-    const done = list.filter(c => !!state.done[c.id]).length;
+    const done = list.filter(c => P.chapterDone(c.id)).length;
     const pct = Math.round((done / list.length) * 100);
     const p1 = list.filter(c => c.paper === 1);
     const p2 = list.filter(c => c.paper === 2);
-    const d1 = p1.filter(c => !!state.done[c.id]).length;
-    const d2 = p2.filter(c => !!state.done[c.id]).length;
+    const d1 = p1.filter(c => P.chapterDone(c.id)).length;
+    const d2 = p2.filter(c => P.chapterDone(c.id)).length;
 
     return '<article class="subject-card sub-' + sub.id + '">' +
       '<div class="subject-card-head">' + subjIcon(sub.id, 'sicon-lg') +
