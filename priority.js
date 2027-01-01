@@ -84,6 +84,7 @@
       lane.dataset.priority = String(p);
       lane.innerHTML =
         '<div class="lane-head">' +
+          '<h2 class="lane-title">' + ['সবশেষে', 'পরে পড়ো', 'জরুরি', 'খুব জরুরি', 'সবার আগে'][p - 1] + '</h2>' +
           '<div class="lane-stars" aria-label="অগ্রাধিকার ' + bn(p) + ' তারা">' + starRow(p) + '</div>' +
           '<span class="lane-count">' + (ids.length ? bn(ids.length) + 'টি অধ্যায়' : 'খালি') + '</span>' +
         '</div>' +

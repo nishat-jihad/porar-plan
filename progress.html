@@ -7,7 +7,7 @@
   <meta name="description" content="রাবি ভর্তি প্রস্তুতির অগ্রগতি: বিষয় ও পত্র অনুযায়ী সম্পন্ন ও বাকি অধ্যায়ের হিসাব।">
   <meta name="theme-color" content="#F8F4EC">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="preconnect" href="https://cdn.msar.me" crossorigin>
+  <link rel="preload" href="assets/fonts/kalpurush.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -80,42 +80,13 @@
         <p class="lead">কত অধ্যায় শেষ হলো, কোন বিষয়ে কত বাকি — সব এক জায়গায়। নিচের তালিকা থেকেই অধ্যায়ে টিক দিয়ে বা তুলে সম্পন্নের হিসাব বদলাতে পারো।</p>
       </header>
 
-      <section class="overview" aria-label="সারসংক্ষেপ">
-        <div class="progress-card overview-card">
-          <div class="ring-wrap js-ring">
-            <svg class="ring" viewBox="0 0 148 148" aria-hidden="true">
-              <circle class="ring-track" cx="74" cy="74" r="62"></circle>
-              <circle class="ring-progress js-ring-arc" cx="74" cy="74" r="62"></circle>
-            </svg>
-            <div class="ring-center">
-              <span class="ring-big"><span class="js-ring-done">০</span><small class="js-ring-total">/ ৫৪</small></span>
-              <span class="ring-label">অধ্যায় সম্পন্ন</span>
-            </div>
-          </div>
-          <div class="progress-info">
-            <p class="progress-note js-stat-note">শুরু করতে যেকোনো অধ্যায়ে টিক দাও।</p>
-            <div class="subject-bars js-subject-bars"></div>
-          </div>
+      <section class="summary" aria-label="সারসংক্ষেপ">
+        <div class="summary-top">
+          <p class="summary-big"><strong data-stat="done">০</strong> / <span data-stat="total">৫৪</span> অধ্যায় শেষ</p>
+          <strong class="summary-pct" data-stat="percent">০%</strong>
         </div>
-
-        <div class="kpis">
-          <div class="kpi">
-            <span class="kpi-label">মোট অধ্যায়</span>
-            <strong class="kpi-value" data-stat="total">৫৪</strong>
-          </div>
-          <div class="kpi">
-            <span class="kpi-label">সম্পন্ন</span>
-            <strong class="kpi-value kpi-done" data-stat="done">০</strong>
-          </div>
-          <div class="kpi">
-            <span class="kpi-label">বাকি</span>
-            <strong class="kpi-value" data-stat="remaining">৫৪</strong>
-          </div>
-          <div class="kpi">
-            <span class="kpi-label">সম্পন্নের হার</span>
-            <strong class="kpi-value" data-stat="percent">০%</strong>
-          </div>
-        </div>
+        <p class="summary-note js-stat-note">শুরু করতে যেকোনো অধ্যায়ে টিক দাও।</p>
+        <div id="chapterMap"></div>
       </section>
 
       <section class="section" aria-labelledby="breakdownTitle">

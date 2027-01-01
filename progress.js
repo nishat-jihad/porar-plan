@@ -64,7 +64,24 @@
     '</article>';
   }
 
+  /* প্রতিটি অধ্যায়ের জন্য একটি ঘর; শেষ হলে বিষয়ের রঙে ভরে */
+  function renderMap() {
+    const map = document.getElementById('chapterMap');
+    if (!map) return;
+    map.innerHTML = P.SUBJECTS.map(sub => {
+      const list = BY_SUBJECT[sub.id];
+      const done = countsFor(list).done;
+      return '<div class="map-row sub-' + sub.id + '">' +
+        '<span class="map-name">' + subjIcon(sub.id) + sub.name + '</span>' +
+        '<span class="map-count">' + bn(done) + '/' + bn(list.length) + '</span>' +
+        '<span class="map-cells" role="img" aria-label="' + bn(list.length) + 'টির মধ্যে ' + bn(done) + 'টি সম্পন্ন">' +
+          list.map(c => '<i' + (P.chapterDone(c.id) ? ' class="on"' : '') + ' title="' + esc(c.name) + '"></i>').join('') +
+        '</span></div>';
+    }).join('');
+  }
+
   function render() {
+    renderMap();
     panels.innerHTML = P.SUBJECTS.map(panelHTML).join('');
   }
 
@@ -92,6 +109,7 @@
   function updateDone(id) {
     const c = BY_ID.get(id);
     if (!c) return;
+    renderMap();
     const done = P.chapterDone(id);
     panels.querySelectorAll('.chip-check[data-id="' + cssEscape(id) + '"]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(done));

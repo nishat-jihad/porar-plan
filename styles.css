@@ -1,13 +1,13 @@
 /* ============ ফন্ট ============ */
 /* Kalpurush (OmicronLab / Avro, SIL OFL 1.0) — কম্পিউটারে ইনস্টল থাকলে সেটাই,
-   নাহলে CDN থেকে। পেজের <head>-এ preconnect দেওয়া আছে, তাই ফন্ট দ্রুত আসে। */
+   নাহলে সাইটের নিজের assets/fonts থেকে। */
 @font-face {
   font-family: 'Kalpurush';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: local('Kalpurush'),
-       url('https://cdn.msar.me/fonts/kalpurush/Kalpurush.woff2') format('woff2');
+       url('assets/fonts/kalpurush.woff2') format('woff2');
 }
 
 /* ============ রঙ ও বেস ============ */
@@ -490,7 +490,6 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.45; }
   padding: 20px 20px 18px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--sub, var(--sage));
   border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(38, 53, 47, .03);
 }
@@ -900,7 +899,6 @@ body.is-dragging * {
   padding: 18px 18px 14px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--sub, var(--sage));
   border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(38, 53, 47, .03);
 }
@@ -1304,3 +1302,32 @@ body.modal-open { overflow: hidden; }
     animation: none !important;
   }
 }
+
+/* ============ অগ্রাধিকার: শিরোনাম উপরে, কার্ড গ্রিডে ============ */
+.lane { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.lane-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.lane-title { font-size: 19px; }
+.lane-count { margin-left: auto; }
+.lane-body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .lane-body { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .lane-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .lane-body { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 641px) {
+  .chip { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; padding: 10px; }
+  .chip-tools { grid-column: 1 / -1; justify-self: end; }
+}
+
+/* ============ অগ্রগতি: সারসংক্ষেপ ============ */
+.summary { margin-top: 24px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.summary-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.summary-big { font-size: 22px; }
+.summary-big strong { font-size: 52px; line-height: 1.2; color: var(--done); }
+.summary-pct { font-size: 30px; }
+.summary-note { color: var(--ink-2); margin-bottom: 10px; }
+.map-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 12px 0 2px; border-top: 1px solid var(--line); margin-top: 10px; }
+.map-name { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.map-count { color: var(--ink-2); }
+.map-cells { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); gap: 3px; }
+.map-cells i { height: 26px; border-radius: 4px; background: var(--sub-soft); box-shadow: inset 0 0 0 1px rgba(38, 53, 47, .1); }
+.map-cells i.on { background: var(--sub); }
+@media (max-width: 640px) { .summary { padding: 16px; } .map-cells { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
